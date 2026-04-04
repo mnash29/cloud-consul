@@ -33,7 +33,13 @@ Then:
 4. Uncomment the Clerk provider in `convex/auth.config.ts`
 5. Paste the Issuer URL as `CLERK_JWT_ISSUER_DOMAIN` to your dev deployment environment variable settings on the Convex dashboard (see [docs](https://docs.convex.dev/auth/clerk#configuring-dev-and-prod-instances))
 
-If you want to sync Clerk user data via webhooks, check out this [example repo](https://github.com/thomasballinger/convex-clerk-users-table/).
+### Clerk webhooks (users, orgs, memberships)
+
+The Convex HTTP route `POST /clerk-webhook` verifies Clerk’s Svix signature and syncs `users`, `organizations`, and `organizationMembers` tables.
+
+1. In the [Convex dashboard](https://dashboard.convex.dev) → your deployment → **Settings** → **Environment variables**, set **`CLERK_WEBHOOK_SIGNING_SECRET`** to the signing secret from Clerk (**Webhooks** → your endpoint).
+2. In Clerk, add a webhook endpoint URL: `https://<your-deployment>.convex.site/clerk-webhook` (the exact site URL is shown in the Convex dashboard).
+3. Subscribe to **user**, **organization**, and **organizationMembership** lifecycle events (`*.created`, `*.updated`, `*.deleted` as needed).
 
 ## Learn more
 

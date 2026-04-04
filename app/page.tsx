@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  Authenticated,
-  Unauthenticated,
-  useMutation,
-  useQuery,
-} from "convex/react";
-import { api } from "../convex/_generated/api";
+import { Authenticated, Unauthenticated } from "convex/react";
 import Link from "next/link";
 import { SignUpButton } from "@clerk/nextjs";
 import { SignInButton } from "@clerk/nextjs";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
 
 export default function Home() {
   return (
@@ -37,7 +31,7 @@ export default function Home() {
 function SignInForm() {
   return (
     <div className="flex flex-col gap-8 w-96 mx-auto">
-      <p>Log in to see the numbers</p>
+      <p>Sign in to continue</p>
       <SignInButton mode="modal">
         <button className="bg-foreground text-background px-4 py-2 rounded-md">
           Sign in
@@ -53,13 +47,9 @@ function SignInForm() {
 }
 
 function Content() {
-  const { viewer, numbers } =
-    useQuery(api.myFunctions.listNumbers, {
-      count: 10,
-    }) ?? {};
-  const addNumber = useMutation(api.myFunctions.addNumber);
+  const { user, isLoaded } = useUser();
 
-  if (viewer === undefined || numbers === undefined) {
+  if (!isLoaded) {
     return (
       <div className="mx-auto">
         <p>loading... (consider a loading skeleton)</p>
@@ -67,35 +57,21 @@ function Content() {
     );
   }
 
+  const label =
+    user?.firstName ??
+    user?.primaryEmailAddress?.emailAddress ??
+    user?.username ??
+    "there";
+
   return (
     <div className="flex flex-col gap-8 max-w-lg mx-auto">
-      <p>Welcome {viewer ?? "Anonymous"}!</p>
+      <p>Welcome, {label}!</p>
       <p>
-        Click the button below and open this page in another window - this data
-        is persisted in the Convex cloud database!
-      </p>
-      <p>
-        <button
-          className="bg-foreground text-background text-sm px-4 py-2 rounded-md"
-          onClick={() => {
-            void addNumber({ value: Math.floor(Math.random() * 10) });
-          }}
-        >
-          Add a random number
-        </button>
-      </p>
-      <p>
-        Numbers:{" "}
-        {numbers?.length === 0
-          ? "Click the button!"
-          : (numbers?.join(", ") ?? "...")}
-      </p>
-      <p>
-        Edit{" "}
-        <code className="text-sm font-bold font-mono bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded-md">
-          convex/myFunctions.ts
+        Clerk users and organizations are synced to Convex via the{" "}
+        <code className="text-sm font-mono bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded-md">
+          /clerk-webhook
         </code>{" "}
-        to change your backend
+        HTTP route.
       </p>
       <p>
         Edit{" "}
@@ -109,7 +85,7 @@ function Content() {
         <Link href="/server" className="underline hover:no-underline">
           /server route
         </Link>{" "}
-        for an example of loading data in a server component
+        for a server component example
       </p>
       <div className="flex flex-col">
         <p className="text-lg font-bold">Useful resources:</p>
